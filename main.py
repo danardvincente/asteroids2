@@ -1,7 +1,11 @@
-import pygame
+import pygame, sys
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
-from logger import log_state
+from logger import log_state, log_event
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
+from shot import Shot
+
 
 
 
@@ -24,6 +28,20 @@ def main():
     drawable = pygame.sprite.Group()
     # Adds ALL future instances of the Player class two each group.
     Player.containers = (updatable, drawable) 
+
+
+    asteroids = pygame.sprite.Group()
+    # Adds ALL future instances of the Asteroid class two each group.
+    Asteroid.containers = (asteroids, updatable, drawable) 
+
+    #asteroidfield = pygame.sprite.Group()
+
+    AsteroidField.containers = (updatable)
+    the_asteroid_field = AsteroidField()
+
+    
+    shots = pygame.sprite.Group()
+    Shot.containers = (shots, drawable, updatable)
 
 
     # Create and position player object at center of screen
@@ -56,8 +74,24 @@ def main():
         
         #the_player.update(dt)
         updatable.update(dt)
+        #asteroids.update(dt)
+        
+        # Check if an asteroid collides with the player
+        for asteroid in asteroids:
+            if asteroid.collides_with(the_player):
+                log_event("player_hit")
+                print("Game Over!")
+                sys.exit()
 
 
+
+        # Check if a bullet collides with an asteroid
+        for asteroid in asteroids:
+            for shot in shots:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    asteroid.split()
+                    shot.kill()
 
 
 if __name__ == "__main__":
